@@ -2,407 +2,132 @@
 
 **Stop prompting from scratch.**
 
-Reusable, verifiable workflows for **Codex, Claude Code, and other coding agents**.
+Reusable, verifiable workflows for Codex, Claude Code, and other coding agents.
 
-Instead of telling your agent:
+Debug bugs. Build features. Refactor safely. Test thoroughly. Review changes.
 
-> "Fix this bug."
-
-give it a workflow that tells it how to investigate, implement, verify, and know when the task is actually done.
-
-[简体中文](./README.zh-CN.md)
-
----
-
-## Why Agent Recipes?
-
-Coding agents are getting better at writing code, but good software engineering is more than generating code.
-
-A vague instruction like:
-
-```text
-Fix this bug.
-```
-
-can easily turn into:
-
-```text
-Guess
-→ Change code
-→ Tests look okay
-→ "Done"
-```
-
-A recipe provides a repeatable engineering workflow:
-
-```text
-Understand
-→ Reproduce
-→ Diagnose
-→ Find root cause
-→ Make the smallest safe change
-→ Add regression coverage
-→ Verify
-→ Review the diff
-```
-
-The goal is simple:
-
-> **Give coding agents better ways to work, not longer prompts.**
-
----
+[中文说明](README.zh-CN.md) · [Recipe specification](docs/recipe-spec.md) · [Contributing](CONTRIBUTING.md)
 
 ## Quick Start
 
-### 1. Pick a recipe
+1. Pick a recipe for the engineering task.
+2. Copy its **Copyable Instructions**, or make the Markdown file available to your coding agent.
+3. Add your concrete task, evidence, constraints, and acceptance criteria.
+4. Let the agent execute the workflow—not just the final edit.
+5. Inspect the recorded verification before accepting completion.
 
 For example:
 
-[`Fix a Bug`](./recipes/debugging/fix-a-bug.md)
+> Read `recipes/debugging/fix-a-bug.md`.
+>
+> Follow the workflow, guardrails, verification, and completion criteria for the bug below. Continue autonomously until verification is complete. If a check cannot run, state why and what remains unverified.
+>
+> Bug: [reproduction, expected/actual behavior, environment, and constraints]
 
-### 2. Give it to your coding agent
+No package, account, runtime, or repository clone is required to use the core content.
 
-With Codex:
+## Why Recipes?
 
-```text
-Read recipes/debugging/fix-a-bug.md.
+“Fix this bug” tells an agent the destination but not the engineering method. It may edit before reproducing, hide a symptom, refactor unrelated code, weaken a test, or report success without running the decisive check.
 
-Follow the workflow and guardrails for this task:
+A recipe makes the method reviewable:
 
-<describe your bug here>
+**Goal + Workflow + Guardrails + Verification + Completion Criteria + Copyable Instructions + Example**
 
-Continue until the verification and completion criteria are satisfied.
-```
+Recipes are not a prompt collection. Each one encodes decisions and evidence specific to its task: logs need timelines and correlation; regressions need Good/Bad boundaries; behavior-preserving refactors need invariants; diff reviews need reachable findings introduced by the change set.
 
-The same recipes are designed to remain useful across coding agents rather than being tied to one model or vendor.
+## Popular Recipes
 
-### 3. Let the agent verify its work
+- [Fix a Bug](recipes/debugging/fix-a-bug.md) — reproduce, trace the causal chain, make a narrow fix, and prove it with a regression test.
+- [Implement a Feature from Requirements](recipes/feature-development/implement-feature-from-requirements.md) — map requirements to architecture and acceptance evidence.
+- [Refactor Without Behavior Change](recipes/refactoring/refactor-without-behavior-change.md) — establish invariants and verify each reversible transformation.
+- [Add a Regression Test](recipes/testing/add-regression-test.md) — demonstrate red on the defect and green on the correction.
+- [Review a Git Diff](recipes/review/review-git-diff.md) — report only reachable, material issues introduced by the change.
 
-A recipe does not consider:
+## All Recipes
 
-```text
-"I implemented the fix."
-```
+All V0.1 recipes are **Draft**. The repository does not yet contain the execution records required for Verified status.
 
-to be sufficient evidence.
+| Category | Recipe | Distinct method |
+|---|---|---|
+| Debugging | [Fix a Bug](recipes/debugging/fix-a-bug.md) | Reproduction → causal chain → minimal correction |
+| Debugging | [Debug from Production Logs](recipes/debugging/debug-from-production-logs.md) | Evidence envelope → correlated timeline → first meaningful failure |
+| Debugging | [Find a Regression](recipes/debugging/find-a-regression.md) | Stable oracle → Good/Bad range → semantic boundary |
+| Feature development | [Implement a Feature from Requirements](recipes/feature-development/implement-feature-from-requirements.md) | Requirement model → architecture fit → acceptance matrix |
+| Feature development | [Implement a Feature with Minimal Changes](recipes/feature-development/implement-feature-with-minimal-changes.md) | Change-boundary ledger → scope tripwires → diff audit |
+| Refactoring | [Refactor Without Behavior Change](recipes/refactoring/refactor-without-behavior-change.md) | Invariant ledger → reversible steps → before/after comparison |
+| Refactoring | [Simplify Over-engineered Code](recipes/refactoring/simplify-over-engineered-code.md) | Indirection map → abstraction value test → complete removal |
+| Testing | [Add a Regression Test](recipes/testing/add-regression-test.md) | Regression contract → sensitive red/green test |
+| Testing | [Find Missing Edge Cases](recipes/testing/find-missing-edge-cases.md) | Contract dimensions → coverage map → risk prioritization |
+| Review | [Review a Git Diff](recipes/review/review-git-diff.md) | Frozen change set → reachable risk → severity-ordered findings |
 
-Depending on the task, completion may require:
+## What a Recipe Contains
 
-- reproducing the original issue
-- identifying the root cause
-- adding a regression test
-- running relevant tests
-- running the build
-- checking compatibility
-- reviewing the final Git diff
+Every recipe follows the [Recipe Specification](docs/recipe-spec.md):
 
----
+- **Status** and **Works With** make evidence limits visible.
+- **When to Use**, **Goal**, and **Inputs** define the task boundary.
+- **Workflow** names task-specific phases, prohibited shortcuts, and evidence gates.
+- **Guardrails** constrain characteristic failure modes.
+- **Verification** maps claims to commands or observations.
+- **Completion Criteria** makes “done” inspectable.
+- **Copyable Instructions** provides a concise agent-facing invocation.
+- **Example** demonstrates use without pretending synthetic content is production history.
 
-## Recipes
+## Example
 
-### 🐛 Debugging
+Suppose a paginated table shows rows 1–10 on page two. A generic request might lead an agent to change API pagination. [Fix a Bug](recipes/debugging/fix-a-bug.md) instead requires it to separate display from fetching, reproduce the expected/actual mismatch, trace local versus global indexes, change the narrow presentation boundary, and test multiple page origins and sizes.
 
-| Recipe | What it helps with |
-|---|---|
-| [Fix a Bug](./recipes/debugging/fix-a-bug.md) | Diagnose and fix a bug without patching symptoms |
-| [Debug from Production Logs](./recipes/debugging/debug-production-logs.md) | Trace failures from logs to code or configuration |
-| [Find a Regression](./recipes/debugging/find-a-regression.md) | Identify which change introduced broken behavior |
+See the complete [Frontend Pagination Display Index Bug](real-world/frontend/pagination-index-bug.md) walkthrough.
 
-### 🚀 Feature Development
+## Real-world Examples
 
-| Recipe | What it helps with |
-|---|---|
-| [Implement Feature from Requirements](./recipes/feature-development/implement-from-requirements.md) | Turn requirements into a minimal, verified implementation |
-| [Implement with Minimal Changes](./recipes/feature-development/minimal-change.md) | Prevent unnecessary refactoring and scope expansion |
+V0.1 includes five **synthetic but realistic examples**. They are teaching scenarios, not production incidents and not verification records.
 
-### ♻️ Refactoring
+- Spring Boot: [Transaction Self-invocation](real-world/spring-boot/transaction-self-invocation.md)
+- Spring Boot: [N+1 Query in Order Listing](real-world/spring-boot/n-plus-one-query.md)
+- Frontend: [Pagination Display Index Bug](real-world/frontend/pagination-index-bug.md)
+- DevOps: [Docker Container Startup Failure](real-world/devops/docker-container-startup-failure.md)
+- DevOps: [CI Build Environment Mismatch](real-world/devops/ci-build-environment-mismatch.md)
 
-| Recipe | What it helps with |
-|---|---|
-| [Refactor Without Behavior Change](./recipes/refactoring/behavior-preserving-refactor.md) | Improve structure while protecting existing behavior |
-| [Simplify Over-engineered Code](./recipes/refactoring/simplify-overengineering.md) | Remove unnecessary abstractions without destroying useful ones |
+Each example identifies its problem, context, task, evidence, selected recipe, workflow, verification, result, and lessons learned.
 
-### 🧪 Testing
+## Use with Codex
 
-| Recipe | What it helps with |
-|---|---|
-| [Add a Regression Test](./recipes/testing/add-regression-test.md) | Prove a bug exists before the fix and stays fixed afterward |
-| [Find Missing Edge Cases](./recipes/testing/find-edge-cases.md) | Systematically discover important untested behavior |
+You can paste a recipe's Copyable Instructions, point Codex at a recipe file, or combine a task recipe with stable project rules in `AGENTS.md`.
 
-### 🔍 Review
+`AGENTS.md` is for persistent project constraints. A recipe is the task-specific workflow. Keep those roles separate. See [Using Agent Recipes with Codex](docs/using-with-codex.md).
 
-| Recipe | What it helps with |
-|---|---|
-| [Review Git Diff](./recipes/review/review-git-diff.md) | Review only the actual change set for correctness and risk |
+## Use with Claude Code
 
----
+Paste the Copyable Instructions or reference a readable Markdown recipe from the working project. The workflow does not depend on proprietary syntax. Keep permanent project instructions separate and require a final report of commands, results, unrun checks, and remaining risk.
 
-## What Is a Recipe?
+See [Using Agent Recipes with Claude Code](docs/using-with-claude-code.md).
 
-A recipe is more than a prompt.
+## Verification Philosophy
 
-Each recipe defines:
+Agent output is a claim; a reproduced failure, focused test, build, runtime observation, or scoped diff is evidence. A recipe may be useful while its status remains Draft.
 
-```text
-Goal
-  ↓
-Inputs
-  ↓
-Workflow
-  ↓
-Guardrails
-  ↓
-Verification
-  ↓
-Completion Criteria
-```
+Verified status requires a reviewed, reproducible record naming the recipe revision, scenario, environment, commands, before/after evidence, and limitations. One successful run proves only that scenario—never a universal success rate or compatibility claim.
 
-### Workflow
-
-Defines **how the agent should approach the task**.
-
-### Guardrails
-
-Defines what the agent should avoid, such as:
-
-- unrelated refactoring
-- weakening tests to make them pass
-- unnecessary dependencies
-- breaking public APIs
-- speculative abstractions
-
-### Verification
-
-Defines how the agent should prove the result works.
-
-### Completion Criteria
-
-Defines when the task is actually finished.
-
----
-
-## Example: Fix a Bug
-
-Instead of:
-
-```text
-Fix the order creation bug.
-```
-
-use a structured workflow:
-
-```text
-1. Understand the reported behavior.
-2. Reproduce the failure when possible.
-3. Trace the failing execution path.
-4. Identify the root cause before modifying code.
-5. Implement the smallest coherent fix.
-6. Add regression coverage.
-7. Run relevant tests and build checks.
-8. Review the final diff for unrelated changes.
-9. Do not report completion until verification passes.
-```
-
-The difference is not a clever prompt.
-
-The difference is **process**.
-
----
-
-## Real-World Examples
-
-Recipes are accompanied by small engineering scenarios showing how the workflow can be applied.
-
-Examples include:
-
-- Spring Boot transaction bugs
-- N+1 database queries
-- frontend pagination mistakes
-- Docker startup failures
-- CI build failures
-
-Examples that are not taken from an actual public project are explicitly marked:
-
-> **Synthetic but realistic example**
-
-No fabricated production claims or benchmark results.
-
----
-
-## Works With
-
-Agent Recipes is designed to be vendor-neutral.
-
-Initial documentation focuses on:
-
-- **OpenAI Codex**
-- **Claude Code**
-
-The workflows may also work with other coding agents, but compatibility is not claimed until it has been tested.
-
-See:
-
-- [Using with Codex](./docs/using-with-codex.md)
-- [Using with Claude Code](./docs/using-with-claude-code.md)
-
----
-
-## AGENTS.md vs Recipes
-
-They solve different problems.
-
-**AGENTS.md**
-
-```text
-Persistent project-level instructions
-```
-
-Examples:
-
-- use Java 17
-- preserve Vue 2
-- do not introduce TypeScript
-- follow existing architecture
-
-**Recipe**
-
-```text
-Task-specific engineering workflow
-```
-
-Examples:
-
-- fix a production bug
-- safely refactor a module
-- investigate a regression
-- review a Git diff
-
-They work well together:
-
-```text
-Project Rules (AGENTS.md)
-          +
-Task Workflow (Recipe)
-          ↓
-      Coding Agent
-```
-
----
-
-## Recipe Status
-
-We prefer evidence over claims.
-
-Recipes that have not yet been validated against documented coding tasks are marked:
-
-```text
-Draft
-```
-
-A recipe should only be marked:
-
-```text
-Verified
-```
-
-when there is clear evidence showing:
-
-- the task
-- the agent used
-- the workflow applied
-- the verification performed
-- the result
-
-A recipe looking reasonable is **not** enough to call it verified.
-
----
-
-## Design Principles
-
-Agent Recipes follows a few simple principles:
-
-**Quality over quantity.**
-
-Ten useful workflows are better than hundreds of generic prompts.
-
-**Verification over trust.**
-
-An agent saying "done" is not evidence.
-
-**Root cause over symptom patching.**
-
-Especially for debugging.
-
-**Minimal coherent changes over unnecessary rewrites.**
-
-Especially in existing codebases.
-
-**Real engineering workflows over prompt tricks.**
-
-The goal is not better prompt wording. The goal is better engineering behavior.
-
----
+Read the [design principles](docs/design-principles.md) for the project's quality boundaries.
 
 ## Contributing
 
-Contributions are welcome.
+Contributions are welcome when they solve a real engineering problem with a distinct method and explicit evidence. Generic prompts, renamed duplicates, bulk unreviewed generation, SEO content, and unverifiable marketing claims are out of scope.
 
-A good recipe should:
-
-- solve a real engineering problem
-- be meaningfully different from existing recipes
-- define a clear workflow
-- include task-specific guardrails
-- include explicit verification
-- define completion criteria
-- include evidence or a realistic example
-
-Please read [CONTRIBUTING.md](./CONTRIBUTING.md) before submitting a recipe.
-
-Generic prompt collections, duplicated recipes, affiliate content, and unreviewed bulk AI-generated submissions are not accepted.
-
----
+Start with [CONTRIBUTING.md](CONTRIBUTING.md), use the [recipe template](templates/recipe-template.md), and follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report unsafe guidance privately as described in [SECURITY.md](SECURITY.md).
 
 ## Roadmap
 
-### v0.1
+- **V0.1 — current:** 10 core recipes, five realistic examples, specification, and Codex/Claude Code usage guides.
+- **V0.2 — planned:** more execution-backed examples and carefully reviewed community recipes.
+- **V0.3 — exploratory:** a lightweight CLI for copying recipes into a project.
+- **V0.4 — exploratory:** agent-native installation mechanisms.
+- **V0.5 — exploratory:** community registry and discovery.
 
-- Core recipe library
-- Real-world examples
-- Codex documentation
-- Claude Code documentation
-
-### v0.2
-
-- More verified real-world examples
-- Community-contributed recipes
-
-### Future
-
-Possible directions include:
-
-```bash
-npx agent-recipes add fix-a-bug
-```
-
-and agent-native recipe installation.
-
-These are intentionally outside the initial scope.
-
----
-
-## Philosophy
-
-Coding agents will keep getting better.
-
-That does not eliminate the need for good engineering workflows.
-
-If anything, the faster agents can change code, the more important it becomes to define:
-
-> **how the work should be done and how the result should be verified.**
-
----
+The roadmap is directional. V0.1 intentionally includes no CLI, website, backend, marketplace, orchestration, or automatic model invocation.
 
 ## License
 
-MIT
+[MIT](LICENSE)
